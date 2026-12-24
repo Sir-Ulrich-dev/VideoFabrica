@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.local.example
 
-# the result of the last check run, shown on /admin
+# the result of the last check run, shown on /admin/status
 .check-result.json
 
 # vercel

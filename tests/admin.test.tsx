@@ -1,9 +1,60 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { NextRequest } from "next/server";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import AdminPage from "@/app/admin/page";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const nav = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+  redirect: vi.fn(),
+  notFound: vi.fn((): never => {
+    throw new Error("NEXT_NOT_FOUND");
+  }),
+  pathname: "/admin",
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: nav.push,
+    replace: nav.replace,
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  usePathname: () => nav.pathname,
+  redirect: nav.redirect,
+  notFound: nav.notFound,
+}));
+
+vi.mock("next/link", async () => {
+  const { createElement: create } = await import("react");
+  return {
+    default: ({
+      href,
+      children,
+      ...rest
+    }: {
+      href: string;
+      children?: ReactNode;
+    }) => create("a", { href, ...rest }, children),
+  };
+});
+
+import AdminLayout from "@/app/(admin)/admin/layout";
+import AdminTodayPage from "@/app/(admin)/admin/page";
+import AdminReviewPage from "@/app/(admin)/admin/review/[number]/page";
+import AdminReviewIndexPage from "@/app/(admin)/admin/review/page";
+import {
+  DEFAULT_REVIEW_NUMBER,
+  adjacentVideoNumber,
+  findVideo,
+  parseVideoNumber,
+  reviewHref,
+} from "@/app/(admin)/admin/_lib/data";
+import AdminStatusPage from "@/app/(system)/admin/status/page";
 import { proxy } from "@/proxy";
 
 function readAdminPassword(): string {
@@ -29,32 +80,135 @@ function readAdminPassword(): string {
   );
 }
 
-describe("/admin", () => {
-  it("redirects without a session and with basic auth lists the first decision", async () => {
+function reviewProps(number: string) {
+  return {
+    params: Promise.resolve({ number }),
+    searchParams: Promise.resolve({}),
+  } as PageProps<"/admin/review/[number]">;
+}
+
+describe("admin access", () => {
+  it("redirects without a session and passes with basic auth on every admin path", async () => {
     const password = readAdminPassword();
     // Next.js loads .env.local at runtime; mirror that for the proxy under test.
     process.env.ADMIN_PASSWORD = password;
 
-    const anonymous = await proxy(
-      new NextRequest("http://localhost:3000/admin"),
-    );
-    expect(anonymous.status).toBe(307);
-    const location = new URL(anonymous.headers.get("location") ?? "");
-    expect(location.pathname).toBe("/login");
-    expect(location.searchParams.get("next")).toBe("/admin");
-
     const authorization = `Basic ${Buffer.from(`admin:${password}`).toString("base64")}`;
-    const authorized = await proxy(
-      new NextRequest("http://localhost:3000/admin", {
-        headers: { authorization },
+
+    for (const pathname of ["/admin", "/admin/review/142", "/admin/status"]) {
+      const anonymous = await proxy(
+        new NextRequest(`http://localhost:3000${pathname}`),
+      );
+      expect(anonymous.status).toBe(307);
+      const location = new URL(anonymous.headers.get("location") ?? "");
+      expect(location.pathname).toBe("/login");
+      expect(location.searchParams.get("next")).toBe(pathname);
+
+      const authorized = await proxy(
+        new NextRequest(`http://localhost:3000${pathname}`, {
+          headers: { authorization },
+        }),
+      );
+      expect(authorized.status).toBe(200);
+    }
+  });
+});
+
+describe("/admin", () => {
+  beforeEach(() => {
+    nav.pathname = "/admin";
+    nav.push.mockClear();
+    nav.redirect.mockClear();
+    nav.notFound.mockClear();
+  });
+
+  it("renders Today as the start screen, not the docs status glass", () => {
+    const html = renderToStaticMarkup(createElement(AdminTodayPage));
+    expect(html).toContain("Требует решения");
+    expect(html).toContain("3 ошибки в первых 2 секундах");
+    expect(html).toContain("Эфир сегодня");
+    expect(html).toContain("Что дальше");
+    expect(html).not.toContain('data-testid="decisions"');
+  });
+
+  it("wraps screens in the shell with demo note and status link", async () => {
+    const password = readAdminPassword();
+    process.env.ADMIN_PASSWORD = password;
+
+    const html = renderToStaticMarkup(
+      await AdminLayout({
+        params: Promise.resolve({}),
+        children: createElement("span", null, "содержимое экрана"),
       }),
     );
-    expect(authorized.status).toBe(200);
+    expect(html).toContain("VIDEOFABRICA");
+    expect(html).toContain("содержимое экрана");
+    expect(html).toContain("Демо-режим");
+    expect(html).toContain('href="/admin/status"');
+    expect(html).toContain("Сегодня");
+    expect(html).toContain("Разбор");
+  });
+});
 
-    const html = renderToStaticMarkup(await AdminPage());
+describe("/admin/review", () => {
+  beforeEach(() => {
+    nav.pathname = "/admin/review/142";
+    nav.push.mockClear();
+    nav.redirect.mockClear();
+    nav.notFound.mockClear();
+  });
+
+  it("redirects the index to the first awaiting video", () => {
+    AdminReviewIndexPage();
+    expect(nav.redirect).toHaveBeenCalledWith("/admin/review/142");
+  });
+
+  it("renders a review for a known video number", async () => {
+    const html = renderToStaticMarkup(
+      await AdminReviewPage(reviewProps("142")),
+    );
+    expect(html).toContain("Разбор");
+    expect(html).toContain("#142");
+    expect(html).toContain("3 ошибки в первых 2 секундах");
+    expect(html).toContain("Прогноз");
+    expect(html).toContain("Вариант хука");
+  });
+
+  it("returns not found for a bad or unknown number", async () => {
+    await expect(AdminReviewPage(reviewProps("abc"))).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
+    await expect(AdminReviewPage(reviewProps("999"))).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
+  });
+
+  it("keeps route helpers and data lookup aligned", () => {
+    expect(DEFAULT_REVIEW_NUMBER).toBe(142);
+    expect(parseVideoNumber("142")).toBe(142);
+    expect(parseVideoNumber("142abc")).toBeNull();
+    expect(parseVideoNumber("0")).toBeNull();
+    expect(parseVideoNumber("-3")).toBeNull();
+    expect(reviewHref(142)).toBe("/admin/review/142");
+    expect(findVideo(141)?.format).toBe("Реф-разбор");
+    expect(findVideo(999)).toBeUndefined();
+    expect(adjacentVideoNumber(142, 1)).toBe(141);
+    expect(adjacentVideoNumber(140, 1)).toBe(142);
+    expect(adjacentVideoNumber(142, -1)).toBe(140);
+  });
+});
+
+describe("/admin/status", () => {
+  it("keeps the docs status glass and lists the first decision", async () => {
+    const password = readAdminPassword();
+    process.env.ADMIN_PASSWORD = password;
+
+    const html = renderToStaticMarkup(await AdminStatusPage());
     const decisionsList =
       /<ul[^>]*data-testid="decisions"[^>]*>([\s\S]*?)<\/ul>/.exec(html);
     expect(decisionsList).not.toBeNull();
     expect(decisionsList?.[1]).toContain("adopt-spec-driven-company");
+    expect(html).toContain("Статус системы");
+    expect(html).toContain('href="/admin"');
   });
 });

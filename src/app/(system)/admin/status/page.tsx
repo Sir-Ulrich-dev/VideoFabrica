@@ -10,7 +10,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
+export default async function AdminStatusPage() {
   if (!process.env.ADMIN_PASSWORD) {
     return (
       <main className="mx-auto w-full max-w-3xl px-6 py-12">
@@ -34,8 +34,11 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
       <header className="mb-10 flex items-center justify-between gap-4 border-b border-black/10 pb-4 dark:border-white/15">
-        <h1 className="text-2xl font-semibold">Admin</h1>
+        <h1 className="text-2xl font-semibold">Статус системы</h1>
         <nav className="flex gap-5 text-sm">
+          <Link className="underline" href="/admin">
+            Пульт
+          </Link>
           <Link className="underline" href="/">
             Home
           </Link>
