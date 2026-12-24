@@ -60,6 +60,7 @@ import {
   resizePair,
 } from "@/app/(admin)/admin/_lib/resizable";
 import AdminStatusPage from "@/app/(system)/admin/status/page";
+import { projectSentence } from "@/lib/docs";
 import { proxy } from "@/proxy";
 
 function readAdminPassword(): string {
@@ -254,6 +255,17 @@ describe("resizable blocks", () => {
     expect(parseStoredSizes("[0.5,0.5]", 3)).toBeNull();
     expect(parseStoredSizes("not json", 2)).toBeNull();
     expect(parseStoredSizes(null, 2)).toBeNull();
+  });
+});
+
+describe("project README", () => {
+  it("reads the summary paragraph under the Russian heading", () => {
+    const readme = readFileSync(
+      path.join(process.cwd(), "docs/README.md"),
+      "utf8",
+    );
+    expect(readme).toMatch(/^## Что это$/m);
+    expect(projectSentence(readme)).toMatch(/^VideoFabrica — /);
   });
 });
 
