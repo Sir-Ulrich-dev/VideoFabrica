@@ -54,6 +54,11 @@ import {
   parseVideoNumber,
   reviewHref,
 } from "@/app/(admin)/admin/_lib/data";
+import {
+  LAYOUT_STORAGE_PREFIX,
+  parseStoredSizes,
+  resizePair,
+} from "@/app/(admin)/admin/_lib/resizable";
 import AdminStatusPage from "@/app/(system)/admin/status/page";
 import { proxy } from "@/proxy";
 
@@ -195,6 +200,60 @@ describe("/admin/review", () => {
     expect(adjacentVideoNumber(142, 1)).toBe(141);
     expect(adjacentVideoNumber(140, 1)).toBe(142);
     expect(adjacentVideoNumber(142, -1)).toBe(140);
+  });
+});
+
+describe("resizable blocks", () => {
+  it("renders splitter handles on Today and Review", async () => {
+    const today = renderToStaticMarkup(createElement(AdminTodayPage));
+    expect(today.match(/role="separator"/g) ?? []).toHaveLength(4);
+    expect(today).toContain('data-layout-group="today:columns"');
+    expect(today).toContain('data-splitter="today:left:1"');
+    expect(today).toContain('aria-label="Колонки «Сегодня» — ползунок 1"');
+    expect(today).toContain('tabindex="0"');
+
+    const review = renderToStaticMarkup(
+      await AdminReviewPage(reviewProps("142")),
+    );
+    expect(review.match(/role="separator"/g) ?? []).toHaveLength(8);
+    expect(review).toContain('data-layout-group="review:columns"');
+    expect(review).toContain('data-splitter="review:middle:2"');
+    expect(review).toContain('aria-label="Колонки разбора — ползунок 1"');
+  });
+
+  it("resizePair keeps the pair total and respects minimum sizes", () => {
+    const sizes = [0.62, 0.38];
+    const minSizes = [520, 300];
+    const available = 880;
+
+    const grown = resizePair(sizes, 0, 0.5, minSizes, available);
+    expect(grown[0]).toBeCloseTo(1 - 300 / available, 6);
+    expect(grown[0] + grown[1]).toBeCloseTo(1, 10);
+
+    const shrunk = resizePair(sizes, 0, -1, minSizes, available);
+    expect(shrunk[0]).toBeCloseTo(520 / available, 6);
+    expect(shrunk[1]).toBeCloseTo(1 - 520 / available, 6);
+
+    const middle = resizePair([0.3, 0.37, 0.33], 0, 0.05, [230, 260, 250], 880);
+    expect(middle[0] + middle[1]).toBeCloseTo(0.67, 10);
+    expect(middle[2]).toBe(0.33);
+
+    expect(resizePair(sizes, 5, 0.1, minSizes, available)).toEqual(sizes);
+    expect(resizePair(sizes, 0, 0.1, minSizes, 0)).toEqual(sizes);
+    expect(resizePair(sizes, 0, Number.NaN, minSizes, available)).toEqual(
+      sizes,
+    );
+  });
+
+  it("accepts only positive stored sizes of the expected length", () => {
+    expect(LAYOUT_STORAGE_PREFIX).toBe("vf-layout-v1:");
+    expect(parseStoredSizes("[0.62,0.38]", 2)).toEqual([0.62, 0.38]);
+    expect(parseStoredSizes("[30,70]", 2)).toBeNull();
+    expect(parseStoredSizes("[0.3,0.3]", 2)).toBeNull();
+    expect(parseStoredSizes('["a",0.5]', 2)).toBeNull();
+    expect(parseStoredSizes("[0.5,0.5]", 3)).toBeNull();
+    expect(parseStoredSizes("not json", 2)).toBeNull();
+    expect(parseStoredSizes(null, 2)).toBeNull();
   });
 });
 

@@ -316,6 +316,10 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 Демо-данные. Без подключения к TikTok и Convex; решения не
                 сохраняются.
               </p>
+              <p className="vf-demo-hint">
+                Ползунки между блоками меняют размер, двойной клик возвращает
+                исходный.
+              </p>
               <Link className="vf-side-status" href="/admin/status">
                 Статус системы →
               </Link>

@@ -17,7 +17,7 @@ Decisions live in [journal.md](journal.md), newest first, each with a stable nam
 - ⚖️ convex-wired-not-logged-in — Convex is installed and wired, but its login and deployment are left to the human.
 - ⚖️ adopt-spec-driven-company — The truth lives in docs, agents execute, status is visible.
 
-Admin decisions live in [admin/journal.md](admin/journal.md): ⚖️ light-terminal-admin (the light terminal frame) and ⚖️ admin-at-root (the accepted prototype becomes the admin at `/admin`).
+Admin decisions live in [admin/journal.md](admin/journal.md): ⚖️ light-terminal-admin (the light terminal frame), ⚖️ admin-at-root (the accepted prototype becomes the admin at `/admin`) and ⚖️ larger-admin-resizable-blocks (larger type and splitter-resizable functional blocks).
 
 ## Where things are
 
@@ -26,7 +26,7 @@ Admin decisions live in [admin/journal.md](admin/journal.md): ⚖️ light-termi
 - `src/` — the Next.js App Router app: pages in `src/app/` (project page, `/login`, `/logout`, the admin glass at `/admin` and `/admin/review/[number]`, the system status glass at `/admin/status`), the Convex client provider, the request-level admin check in `src/proxy.ts`, and the auth, docs and report helpers in `src/lib/`.
 - `convex/` — `schema.ts` with no tables yet; server functions come after the Convex login.
 - `scripts/check.mjs` — the `pnpm check` runner: formatter check, linter, type check, tests, over the files git tracks; it writes its result to the ignored file `.check-result.json`, which `/admin/status` shows.
-- `tests/admin.test.tsx` — the admin access test: no session redirects to `/login?next=...`, basic auth with the admin password passes, the start screen renders Today, Review renders a video, and the status glass lists the first decision.
+- `tests/admin.test.tsx` — the admin tests: no session redirects to `/login?next=...`, basic auth with the admin password passes, the start screen renders Today, Review renders a video, splitter handles exist and resizing respects minimum sizes, and the status glass lists the first decision.
 - `.env.local` — the local keys file with `ADMIN_PASSWORD`; never committed. `.env.local.example` lists the variable names, including the Convex variables the CLI writes.
 - `public/` — static files, empty for now.
 

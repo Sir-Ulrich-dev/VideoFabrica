@@ -11,8 +11,16 @@ import {
   videos,
 } from "../_lib/data";
 import { useAdminNotice } from "./AdminShell";
+import ResizableGroup from "./ResizableGroup";
 
 type Filter = "all" | "mine" | "urgent";
+
+const TODAY_COLUMNS_DEFAULT = [0.62, 0.38] as const;
+const TODAY_COLUMNS_MIN = [520, 300] as const;
+const TODAY_LEFT_DEFAULT = [0.45, 0.55] as const;
+const TODAY_LEFT_MIN = [300, 200] as const;
+const TODAY_RIGHT_DEFAULT = [0.22, 0.27, 0.51] as const;
+const TODAY_RIGHT_MIN = [210, 185, 150] as const;
 
 export default function TodayScreen() {
   const router = useRouter();
@@ -63,8 +71,22 @@ export default function TodayScreen() {
   });
 
   return (
-    <div className="vf-today">
-      <div className="vf-today-left">
+    <ResizableGroup
+      storageKey="today:columns"
+      direction="horizontal"
+      defaultSizes={TODAY_COLUMNS_DEFAULT}
+      minSizes={TODAY_COLUMNS_MIN}
+      label="Колонки «Сегодня»"
+      className="vf-today"
+    >
+      <ResizableGroup
+        storageKey="today:left"
+        direction="vertical"
+        defaultSizes={TODAY_LEFT_DEFAULT}
+        minSizes={TODAY_LEFT_MIN}
+        label="Блоки левой колонки"
+        className="vf-today-left"
+      >
         <section
           className="vf-panel vf-decisions"
           aria-labelledby="vf-decisions-title"
@@ -228,9 +250,16 @@ export default function TodayScreen() {
             обновляется автоматически · последнее событие 09:12
           </div>
         </section>
-      </div>
+      </ResizableGroup>
 
-      <div className="vf-today-right">
+      <ResizableGroup
+        storageKey="today:right"
+        direction="vertical"
+        defaultSizes={TODAY_RIGHT_DEFAULT}
+        minSizes={TODAY_RIGHT_MIN}
+        label="Блоки правой колонки"
+        className="vf-today-right"
+      >
         <section
           className="vf-panel vf-pipeline-panel"
           aria-labelledby="vf-pipeline-title"
@@ -243,23 +272,25 @@ export default function TodayScreen() {
             </div>
             <span className="vf-panel-meta">6 стадий</span>
           </header>
-          <div className="vf-pipeline">
-            {pipeline.map((stage) => (
-              <div
-                key={stage.label}
-                className={`vf-pipe-stage ${stage.hot ? "is-hot" : ""}`}
-              >
-                <span className="vf-pipe-count">{stage.count}</span>
-                <span className="vf-pipe-label">{stage.label}</span>
-              </div>
-            ))}
-          </div>
-          <div className="vf-pipeline-foot">
-            <span className="vf-dot vf-dot-amber" aria-hidden="true" />
-            <p>
-              <strong>Узкое место — Проверка:</strong> 3 ролика ждут двух людей
-              · среднее ожидание 38 мин
-            </p>
+          <div className="vf-pipeline-body">
+            <div className="vf-pipeline">
+              {pipeline.map((stage) => (
+                <div
+                  key={stage.label}
+                  className={`vf-pipe-stage ${stage.hot ? "is-hot" : ""}`}
+                >
+                  <span className="vf-pipe-count">{stage.count}</span>
+                  <span className="vf-pipe-label">{stage.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="vf-pipeline-foot">
+              <span className="vf-dot vf-dot-amber" aria-hidden="true" />
+              <p>
+                <strong>Узкое место — Проверка:</strong> 3 ролика ждут двух
+                людей · среднее ожидание 38 мин
+              </p>
+            </div>
           </div>
         </section>
 
@@ -334,7 +365,7 @@ export default function TodayScreen() {
             обновляются после каждого решения · 12 за 7 дней
           </div>
         </section>
-      </div>
-    </div>
+      </ResizableGroup>
+    </ResizableGroup>
   );
 }

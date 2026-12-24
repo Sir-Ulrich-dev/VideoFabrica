@@ -2,6 +2,14 @@
 
 Decisions for the admin zone, newest first. Entry format follows [../journal.md](../journal.md).
 
+## 2026-12-24 10:07 · opencode · ⚖️ larger-admin-resizable-blocks · Larger type and resizable functional blocks
+
+**Decided.** The admin chrome is enlarged to the scale of the owner's reference screenshot (ЗАВОД, vibecoding.tech): 15px base text, 12px uppercase panel titles, 21px ticker numbers, 24px forecast metrics, taller rows, header, ticker and panels; outside the phone preview and thumbnail artwork, no chrome text below 10px. Every adjacent pair of functional blocks has a splitter handle: columns and stacked panels on Today, and columns, hooks / stage / player, facts / checklist / forecast and comment / decision / chronology on Review. Handles drag with pointer events, work with arrow keys when focused, reset on double-click, keep per-block minimum sizes and persist sizes per browser in `localStorage` (`vf-layout-v1:*`). The phone preview scales with the stage block. Layout sizes are a browser preference, not company data.
+
+**Rejected.** Asking people to use browser zoom or a page-wide scale transform instead of fixing the type scale. A fixed grid without handles: the owner asked for blocks to change size. Saving layout sizes in Convex or on the account: it is a per-browser view preference. Hiding or clipping blocks after a resize: minimum sizes keep every block reachable and inner lists scroll.
+
+**Owner's words.** "Сделай интерфейс крупнее, функциональные блоки должны иметь возможность менять размеры ползунками. Вот тебе пример интерфейса: image.png"
+
 ## 2026-12-24 09:52 · opencode · ⚖️ admin-at-root · The accepted prototype becomes the admin at /admin
 
 **Decided.** The admin glass lives at `/admin`: `/admin` is the start screen Today, `/admin/review/[number]` is Review, and `/admin/review` redirects to #142. The shared shell stays in the admin layout while screens are real routes, so browser navigation, direct links and `F1`/`F2` agree. The old docs/check glass moves to `/admin/status` and stays reachable from the sidebar. `/prototype` is removed. Data is still invented demo data in one module, marked «Демо-режим» on screen; decisions are not saved until Convex is connected. Every `/admin` path stays behind the admin password.

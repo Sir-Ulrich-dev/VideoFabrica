@@ -9,12 +9,22 @@ import {
   type HookVariant,
   type VideoItem,
 } from "../_lib/data";
+import ResizableGroup from "./ResizableGroup";
 
 type DecisionKind = "queue" | "rework" | "archive";
 
 type ReviewScreenProps = {
   video: VideoItem;
 };
+
+const REVIEW_COLUMNS_DEFAULT = [0.3, 0.37, 0.33] as const;
+const REVIEW_COLUMNS_MIN = [230, 260, 250] as const;
+const REVIEW_LEFT_DEFAULT = [0.24, 0.64, 0.12] as const;
+const REVIEW_LEFT_MIN = [150, 190, 100] as const;
+const REVIEW_MIDDLE_DEFAULT = [0.27, 0.185, 0.545] as const;
+const REVIEW_MIDDLE_MIN = [160, 110, 180] as const;
+const REVIEW_RIGHT_DEFAULT = [0.22, 0.47, 0.31] as const;
+const REVIEW_RIGHT_MIN = [140, 210, 130] as const;
 
 function PhoneScene({ scene }: { scene: VideoItem["scene"] }) {
   if (scene === "errors") {
@@ -240,10 +250,21 @@ export default function ReviewScreen({ video }: ReviewScreenProps) {
         </div>
       </header>
 
-      <div className="vf-review-body">
-        <section
-          className="vf-panel vf-review-left"
-          aria-label="Плеер и варианты хука"
+      <ResizableGroup
+        storageKey="review:columns"
+        direction="horizontal"
+        defaultSizes={REVIEW_COLUMNS_DEFAULT}
+        minSizes={REVIEW_COLUMNS_MIN}
+        label="Колонки разбора"
+        className="vf-review-body"
+      >
+        <ResizableGroup
+          storageKey="review:left"
+          direction="vertical"
+          defaultSizes={REVIEW_LEFT_DEFAULT}
+          minSizes={REVIEW_LEFT_MIN}
+          label="Плеер и варианты хука"
+          className="vf-review-left"
         >
           <div className="vf-hooks">
             <div className="vf-hooks-head">
@@ -375,9 +396,16 @@ export default function ReviewScreen({ video }: ReviewScreenProps) {
               </div>
             </div>
           </div>
-        </section>
+        </ResizableGroup>
 
-        <div className="vf-review-middle">
+        <ResizableGroup
+          storageKey="review:middle"
+          direction="vertical"
+          defaultSizes={REVIEW_MIDDLE_DEFAULT}
+          minSizes={REVIEW_MIDDLE_MIN}
+          label="Карточка, проверка и прогноз"
+          className="vf-review-middle"
+        >
           <section
             className="vf-panel vf-facts"
             aria-labelledby="vf-facts-title"
@@ -544,9 +572,16 @@ export default function ReviewScreen({ video }: ReviewScreenProps) {
               </div>
             </div>
           </section>
-        </div>
+        </ResizableGroup>
 
-        <div className="vf-review-right">
+        <ResizableGroup
+          storageKey="review:right"
+          direction="vertical"
+          defaultSizes={REVIEW_RIGHT_DEFAULT}
+          minSizes={REVIEW_RIGHT_MIN}
+          label="Комментарий, решение и хронология"
+          className="vf-review-right"
+        >
           <section
             className="vf-panel vf-comment"
             aria-labelledby="vf-comment-title"
@@ -718,8 +753,8 @@ export default function ReviewScreen({ video }: ReviewScreenProps) {
               журнал ролика · события пишутся автоматически
             </div>
           </section>
-        </div>
-      </div>
+        </ResizableGroup>
+      </ResizableGroup>
     </div>
   );
 }
