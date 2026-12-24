@@ -1,0 +1,15 @@
+# Spec-Driven Company rule files stay as written, not reformatted.
+AGENTS.md
+CLAUDE.md
+CODEX.md
+
+# Build output, generated files and the local check record.
+.next
+out
+build
+coverage
+node_modules
+pnpm-lock.yaml
+next-env.d.ts
+convex/_generated
+.check-result.json
