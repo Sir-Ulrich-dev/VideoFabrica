@@ -34,7 +34,7 @@ export function projectName(readme: string): string {
 }
 
 export function projectSentence(readme: string): string {
-  const afterHeading = readme.split(/^##\s+What this is\s*$/m)[1] ?? "";
+  const afterHeading = readme.split(/^##\s+Что это\s*$/m)[1] ?? "";
   const paragraph =
     afterHeading
       .split(/\n\s*\n/)

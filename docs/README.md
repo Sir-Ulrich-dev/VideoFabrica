@@ -1,41 +1,41 @@
 # VideoFabrica
 
-One page. What this project is, what has been decided, where things are. Keep it at one page: if it grows, something under it wants its own folder.
+Одна страница. Что это за проект, что решено и где что лежит. Держите её в пределах одной страницы: если она растёт, значит, чему-то внутри нужна своя папка.
 
-## What this is
+## Что это
 
-VideoFabrica is a Spec-Driven Company project on a Next.js and Convex stack: Next.js App Router with TypeScript and Tailwind CSS, Convex for the database and server functions, Vitest for tests, ESLint and Prettier for the check, with Vercel as the deployment target.
+VideoFabrica — проект по методологии Spec-Driven Company на стеке Next.js и Convex: Next.js App Router с TypeScript и Tailwind CSS, Convex для базы данных и серверных функций, Vitest для тестов, ESLint и Prettier для проверки; целевая площадка деплоя — Vercel.
 
-The product: a factory of short vertical videos for one TikTok account at first, grown with varied viral formats built from successful references (the owner supplies them later). It publishes, collects feedback and improves reach with each batch. Two people share the loop; human involvement ranges from choosing the topic and hook to approving a ready video. The admin glass is specified in [admin/README.md](admin/README.md).
+Продукт — фабрика коротких вертикальных видео: сначала для одного аккаунта TikTok, с разнообразными вирусными форматами, построенными на успешных референсах (владелец добавит их позже). Фабрика публикует ролики, собирает обратную связь и с каждой партией улучшает охваты. В цикле участвуют два человека; их участие — от выбора темы и хука до утверждения готового видео. Админ-панель описана в [admin/README.md](admin/README.md).
 
-Working means: `pnpm dev` serves the project page at http://localhost:3000, `/admin` is the admin glass behind the admin password (Today at `/admin`, Review at `/admin/review/[number]`, and the system status glass with this page, the journal and the last check result at `/admin/status`), and `pnpm check` runs the formatter check, the linter, the type check and the tests in that order and is green.
+Рабочее состояние: `pnpm dev` отдаёт страницу проекта на http://localhost:3000, `/admin` открывает админ-панель за админским паролем («Сегодня» на `/admin`, «Разбор» на `/admin/review/[number]` и панель статуса системы с этой страницей, журналом и результатом последней проверки на `/admin/status`), а `pnpm check` по порядку запускает проверку форматирования, линтер, проверку типов и тесты и завершается зелёным.
 
-## Decisions
+## Решения
 
-Decisions live in [journal.md](journal.md), newest first, each with a stable name. The ones that shape everything else:
+Решения живут в [journal.md](journal.md), новые сверху, у каждого — стабильное имя. Решения, которые определяют всё остальное:
 
-- ⚖️ convex-wired-not-logged-in — Convex is installed and wired, but its login and deployment are left to the human.
-- ⚖️ adopt-spec-driven-company — The truth lives in docs, agents execute, status is visible.
+- ⚖️ convex-wired-not-logged-in — Convex установлен и подключён, но вход и деплой оставлены человеку.
+- ⚖️ adopt-spec-driven-company — Истина живёт в docs, агенты исполняют, статус виден.
 
-Admin decisions live in [admin/journal.md](admin/journal.md): ⚖️ light-terminal-admin (the light terminal frame), ⚖️ admin-at-root (the accepted prototype becomes the admin at `/admin`) and ⚖️ larger-admin-resizable-blocks (larger type and splitter-resizable functional blocks).
+Решения по админке живут в [admin/journal.md](admin/journal.md): ⚖️ light-terminal-admin (светлая терминальная рамка), ⚖️ admin-at-root (принятый прототип становится админкой на `/admin`) и ⚖️ larger-admin-resizable-blocks (крупнее шрифт и функциональные блоки с ползунками).
 
-## Where things are
+## Где что лежит
 
-- `docs/` — the truth: this page, the journal, one folder per zone with its `README.md` and `journal.md`, and `refs.md` where a zone gathered references.
-- `AGENTS.md` — the rules every agent reads first. Its Stack section says what the project is made of, how to check it and how to run it.
-- `src/` — the Next.js App Router app: pages in `src/app/` (project page, `/login`, `/logout`, the admin glass at `/admin` and `/admin/review/[number]`, the system status glass at `/admin/status`), the Convex client provider, the request-level admin check in `src/proxy.ts`, and the auth, docs and report helpers in `src/lib/`.
-- `convex/` — `schema.ts` with no tables yet; server functions come after the Convex login.
-- `scripts/check.mjs` — the `pnpm check` runner: formatter check, linter, type check, tests, over the files git tracks; it writes its result to the ignored file `.check-result.json`, which `/admin/status` shows.
-- `tests/admin.test.tsx` — the admin tests: no session redirects to `/login?next=...`, basic auth with the admin password passes, the start screen renders Today, Review renders a video, splitter handles exist and resizing respects minimum sizes, and the status glass lists the first decision.
-- `.env.local` — the local keys file with `ADMIN_PASSWORD`; never committed. `.env.local.example` lists the variable names, including the Convex variables the CLI writes.
-- `public/` — static files, empty for now.
+- `docs/` — истина: эта страница, журнал, по папке на каждую зону с её `README.md` и `journal.md`, а также `refs.md` там, где зона собрала референсы.
+- `AGENTS.md` — правила, которые каждый агент читает первым. В разделе Stack сказано, из чего состоит проект, как его проверять и запускать.
+- `src/` — приложение Next.js App Router: страницы в `src/app/` (страница проекта, `/login`, `/logout`, админ-панель на `/admin` и `/admin/review/[number]`, панель статуса системы на `/admin/status`), провайдер клиента Convex, проверка админ-доступа на уровне запроса в `src/proxy.ts` и вспомогательные модули авторизации, docs и отчёта в `src/lib/`.
+- `convex/` — `schema.ts`, таблиц пока нет; серверные функции появятся после входа в Convex.
+- `scripts/check.mjs` — запускатель `pnpm check`: проверка форматирования, линтер, проверка типов, тесты по файлам, которые отслеживает git; результат записывается в игнорируемый файл `.check-result.json`, который показывает `/admin/status`.
+- `tests/admin.test.tsx` — тесты админки: без сессии редирект на `/login?next=...`, basic-аутентификация с админским паролем проходит, стартовый экран рисует «Сегодня», «Разбор» рисует видео, ползунки существуют и изменение размеров соблюдает минимальные размеры, а панель статуса показывает первое решение.
+- `.env.local` — локальный файл ключей с `ADMIN_PASSWORD`; никогда не коммитится. `.env.local.example` перечисляет имена переменных, включая переменные Convex, которые записывает CLI.
+- `public/` — статические файлы, пока пусто.
 
-## Zones
+## Зоны
 
-One folder per zone of the project, each the canon of how that zone works right now.
+По папке на каждую зону проекта; каждая — канон того, как эта зона работает сейчас.
 
-- [admin/](admin/README.md) — the admin glass: purpose, team and modes, visual language, screens, routes, implementation status.
+- [admin/](admin/README.md) — админ-панель: назначение, команда и режимы, визуальный язык, экраны, маршруты, статус реализации.
 
-## Status
+## Статус
 
-Where the live status is visible: the system status glass at http://localhost:3000/admin/status shows this page, the journal with its decisions and the result of the last check run; run `pnpm check` to refresh it. Docs describe how things work; they never hold the current numbers. The admin at `/admin` runs on invented demo data and does not save decisions yet; Convex and TikTok are not connected.
+Где виден живой статус: панель статуса системы на http://localhost:3000/admin/status показывает эту страницу, журнал с решениями и результат последнего запуска проверки; запустите `pnpm check`, чтобы обновить его. Docs описывают, как всё устроено, и никогда не хранят текущие цифры. Админка на `/admin` работает на выдуманных демо-данных и пока не сохраняет решения; Convex и TikTok не подключены.
